@@ -24,14 +24,14 @@ extern "C" {
  * @return void* Pointer to DCT block base[channel][w][h].
  */
 void *_dct_offset(
-	short **base,
-	int channel,
-	int h,
-	int w,
-	int Hmax,
-	int Wmax
+  short **base,
+  int channel,
+  int h,
+  int w,
+  int Hmax,
+  int Wmax
 ) {
-	return (void *)(base[channel] + 64 * (w + Wmax * (h + Hmax * (0))));
+  return (void *)(base[channel] + 64 * (w + Wmax * (h + Hmax * (0))));
 }
 
 
