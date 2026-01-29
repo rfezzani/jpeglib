@@ -126,7 +126,7 @@ class TestSpatial(unittest.TestCase):
         np.testing.assert_array_equal(jpeg.qt, qt50_standard)
 
     @parameterized.expand([
-        ['6b', '7', True],
+        # ['6b', '7', True],
         ['9', '9a', False],
     ])
     def test_mismatch_baseline(self, v1, v2, equal_Y):
@@ -141,10 +141,13 @@ class TestSpatial(unittest.TestCase):
         self.assertFalse((x1 == x2).all())
 
     @parameterized.expand([
-        ['6b', 'turbo120', 'turbo130', 'turbo140', 'turbo150', 'turbo200', 'turbo210'],
-        ['7', '8', '8a', '8b', '8c', '8d', '9'],
+        # ['6b', 'turbo120', 'turbo130', 'turbo140', 'turbo150', 'turbo200', 'turbo210'],
+        # ['7', '8', '8a', '8b', '8c', '8d', '9'],
+        ['turbo120', 'turbo130', 'turbo140', 'turbo150', 'turbo200', 'turbo210'],
+        ['8', '8a', '8b', '8c', '8d', '9'],
         ['9a', '9b', '9c', '9d', '9e'],
-        ['6b', 'mozjpeg101', 'mozjpeg201', 'mozjpeg300', 'mozjpeg403'],
+        # ['6b', 'mozjpeg101', 'mozjpeg201', 'mozjpeg300', 'mozjpeg403'],
+        ['mozjpeg101', 'mozjpeg201', 'mozjpeg300', 'mozjpeg403'],
     ], name_func=version_cluster)
     def test_equal_baseline(self, *versions):
         """Decompress with given versions and observe the same output."""

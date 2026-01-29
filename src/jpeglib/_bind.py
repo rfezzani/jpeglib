@@ -12,6 +12,8 @@ from typing import List
 
 from . import cjpeglib
 
+_default_jpeg_version = "8"
+
 
 class CJpegLib:
     """"""
@@ -19,39 +21,6 @@ class CJpegLib:
     @classmethod
     def jpeg_lib_version(cls):
         return cls.get().jpeg_lib_version()
-
-    @classmethod
-    def _read_jpeg_info(
-        cls,
-        srcfile: str,
-        block_dims,
-        image_dims,
-        num_components,
-        samp_factor,
-        jpeg_color_space: int,
-        marker_lengths,
-        marker_types,
-        huffman_bits,
-        huffman_values,
-        num_scans,
-        flags: List[str],
-    ):
-        status = cls.get().read_jpeg_info(
-            cls.cstr(srcfile),
-            block_dims,
-            image_dims,
-            num_components,
-            samp_factor,
-            jpeg_color_space,
-            marker_lengths,
-            marker_types,
-            huffman_bits,
-            huffman_values,
-            num_scans,
-            flags
-        )
-        if status == 0:
-            raise IOError(f"reading info of {srcfile} failed")
 
     @classmethod
     def read_jpeg_info(
@@ -450,7 +419,7 @@ class CJpegLib:
         return vs
 
     @classmethod
-    def _bind_lib(cls, version='6b'):
+    def _bind_lib(cls, version=_default_jpeg_version):
         # List all library files
         all_so_files = cls._versions()
 

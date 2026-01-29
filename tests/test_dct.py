@@ -108,7 +108,7 @@ class TestDCT(unittest.TestCase):
             return jpeglib.read_dct(self.tmp.name).load()
 
     @parameterized.expand([
-        ['6b', '7', True],
+        # ['6b', '7', True],
         ['9d', '9e', True],
         ['mozjpeg201', 'mozjpeg300', False],
     ])
@@ -128,8 +128,10 @@ class TestDCT(unittest.TestCase):
         self.assertFalse((Cr1 == Cr2).all())
 
     @parameterized.expand([
-        ['6b', 'turbo120', 'turbo130', 'turbo140', 'turbo150', 'turbo200', 'turbo210'],
-        ['7', '8', '8a', '8b', '8c', '8d', '9', '9a', '9b', '9c', '9d'],
+        # ['6b', 'turbo120', 'turbo130', 'turbo140', 'turbo150', 'turbo200', 'turbo210'],
+        # ['7', '8', '8a', '8b', '8c', '8d', '9', '9a', '9b', '9c', '9d'],
+        ['turbo120', 'turbo130', 'turbo140', 'turbo150', 'turbo200', 'turbo210'],
+        ['8', '8a', '8b', '8c', '8d', '9', '9a', '9b', '9c', '9d'],
         ['9e'],
         ['mozjpeg101', 'mozjpeg201'],
         ['mozjpeg300', 'mozjpeg403'],

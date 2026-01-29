@@ -156,8 +156,8 @@ class TestInterface(unittest.TestCase):
         """Test with statement for version."""
         self.logger.info("test_with_version")
         # default version
-        jpeglib.version.set('6b')
-        self.assertEqual(jpeglib.version.get(), '6b')
+        jpeglib.version.set(jpeglib._default_jpeg_version)
+        self.assertEqual(jpeglib.version.get(), jpeglib._default_jpeg_version)
         # block with new version
         with jpeglib.version('8d'):
             self.assertEqual(jpeglib.version.get(), '8d')
@@ -167,7 +167,7 @@ class TestInterface(unittest.TestCase):
             # back to 8d
             self.assertEqual(jpeglib.version.get(), '8d')
         # back to 6b
-        self.assertEqual(jpeglib.version.get(), '6b')
+        self.assertEqual(jpeglib.version.get(), jpeglib._default_jpeg_version)
 
     def test_pathlib(self):
         """Test path as pathlib.Path."""

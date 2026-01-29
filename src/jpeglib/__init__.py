@@ -20,7 +20,7 @@ from .spatial_jpeg import SpatialJPEG
 from .progressive_jpeg import ProgressiveJPEG
 
 # libjpeg versions
-from .version import version
+from .version import version, _default_jpeg_version
 
 # cenums
 from ._cenum import Colorspace, DCTMethod, Dithermode, MarkerType
@@ -48,7 +48,6 @@ except importlib.metadata.PackageNotFoundError:
     __version__ = None
 
 # set default version
-_default_jpeg_version = "8"
 try:
     version.set(_default_jpeg_version)
 except IndexError:

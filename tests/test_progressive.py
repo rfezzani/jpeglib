@@ -53,8 +53,9 @@ class TestProgressive(unittest.TestCase):
 
     @parameterized.expand(ALL_VERSIONS)
     def test_compressed_prog_vs_seq(self, version):
-        """
-        Test if the DCT coefficients of a progressive image are the same as for a sequential image.
+        """Test if the DCT coefficients of a progressive image are
+        the same as for a sequential image.
+
         """
         jpeglib.version.set(version)
         uncompressed = "tests/assets/images-6b/testimg.ppm"
@@ -79,8 +80,9 @@ class TestProgressive(unittest.TestCase):
 
     @parameterized.expand(ALL_VERSIONS)
     def test_decompressed_prog_vs_seq(self, version):
-        """
-        Test if the pixel values of a progressive image are the same as for a sequential image.
+        """Test if the pixel values of a progressive image are the
+        same as for a sequential image.
+
         """
 
         jpeglib.version.set(version)

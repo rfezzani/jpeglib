@@ -6,13 +6,14 @@ Affiliation: University of Innsbruck
 
 import ctypes
 from typing import List
-from ._bind import CJpegLib
+from ._bind import CJpegLib, _default_jpeg_version
 
 
 class version:
     """Class grouping functions for controlling libjpeg method."""
     LIBJPEG_VERSIONS: List[str] = {
-        '6b', '7', '8', '8a', '8b', '8c', '8d',
+        # '6b', '7',
+        '8', '8a', '8b', '8c', '8d',
         '9', '9a', '9b', '9c', '9d', '9e', '9f',
     }
 
@@ -134,4 +135,4 @@ class version:
         self.set(self.prev)
 
 
-__all__ = ['version']
+__all__ = ['version', '_default_jpeg_version']
