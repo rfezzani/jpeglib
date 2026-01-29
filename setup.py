@@ -32,8 +32,8 @@ except ModuleNotFoundError:
 # versions
 __version__ = os.environ.get('VERSION_NEW', '1.0.2')
 libjpeg_versions = {
-    '6b': (None, 60),
-    '7': (None, 70),
+    # '6b': (None, 60),
+    # '7': (None, 70),
     '8': (None, 80),
     '8a': (None, 81),
     '8b': (None, 82),
