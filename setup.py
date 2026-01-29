@@ -186,7 +186,7 @@ for v in libjpeg_versions:
             ('THREAD_LOCAL', '__thread'),
             # ('C_ARITH_CODING_SUPPORTED', 1),
             # ('D_ARITH_CODING_SUPPORTED', 1),
-            ('JPEG_LIB_VERSION', 70),
+            ('JPEG_LIB_VERSION', 80),
         ]
         # moz-only macros
         if is_moz:

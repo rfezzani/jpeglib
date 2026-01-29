@@ -15,7 +15,16 @@ class version:
         '6b', '7', '8', '8a', '8b', '8c', '8d',
         '9', '9a', '9b', '9c', '9d', '9e', '9f',
     }
-    """libjpeg versions"""
+
+    JPEGTURBO_VERSIONS: List[str] = {
+        'turbo120', 'turbo130', 'turbo140',
+        'turbo150', 'turbo200', 'turbo210',
+        # 'turbo300',
+    }
+
+    MOZJPEG_VERSIONS: List[str] = {
+        'mozjpeg101', 'mozjpeg201', 'mozjpeg300', 'mozjpeg403'
+    }
 
     @classmethod
     def set(cls, version: str):
@@ -35,16 +44,10 @@ class version:
             if version in cls.LIBJPEG_VERSIONS:
                 CJpegLib.set_version(version=version)
             # libjpeg-turbo
-            elif version in {
-                'turbo120', 'turbo130', 'turbo140',
-                'turbo150', 'turbo200', 'turbo210',
-                # 'turbo300',
-            }:
+            elif version in cls.JPEGTURBO_VERSIONS:
                 CJpegLib.set_version(version=version)
             # mozjpeg
-            elif version in {
-                'mozjpeg101', 'mozjpeg201', 'mozjpeg300', 'mozjpeg403'
-            }:
+            elif version in cls.MOZJPEG_VERSIONS:
                 CJpegLib.set_version(version=version)
             else:
                 raise NotImplementedError(

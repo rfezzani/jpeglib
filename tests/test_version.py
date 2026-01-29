@@ -52,7 +52,7 @@ class TestVersion(unittest.TestCase):
         self.assertEqual(jpeglib.version.get(), version)
 
     def test_default_version(self):
-        """Test that default version is 6b."""
+        """Test default version."""
         self.logger.info("test_default_version")
         # reload jpeglib
         sys.modules.pop('jpeglib._bind')
@@ -62,22 +62,22 @@ class TestVersion(unittest.TestCase):
         import jpeglib
         importlib.reload(jpeglib)
         # check that library is not loaded
-        self.assertEqual(jpeglib.version.get(), '6b')
+        self.assertEqual(jpeglib.version.get(), jpeglib._default_jpeg_version)
         # read
         im = jpeglib.read_dct('tests/assets/IMG_0791.jpeg')
         im.load()
         # check default version
-        self.assertEqual(jpeglib.version.get(), '6b')
+        self.assertEqual(jpeglib.version.get(), jpeglib._default_jpeg_version)
 
     def test_with_version(self):
         """Test with statement correctly setting and resetting the version."""
         # default version
-        self.assertEqual(jpeglib.version.get(), '6b')
+        self.assertEqual(jpeglib.version.get(), jpeglib._default_jpeg_version)
         # version changes in the block
         with jpeglib.version('9f'):
             self.assertEqual(jpeglib.version.get(), '9f')
         # back to default version
-        self.assertEqual(jpeglib.version.get(), '6b')
+        self.assertEqual(jpeglib.version.get(), jpeglib._default_jpeg_version)
 
     def test_versions(self):
         """Test listing available versions."""

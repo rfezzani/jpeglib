@@ -7,6 +7,7 @@ and exposes DCT coefficients and quantization tables.
 Author: Martin Benes
 Affiliation: University of Innsbruck
 """
+import importlib.metadata
 
 # functions
 from .functional import read_dct, read_spatial, from_spatial, from_dct
@@ -41,25 +42,23 @@ JPEG_APP1 = MarkerType.JPEG_APP1
 JPEG_COM = MarkerType.JPEG_COM
 
 # package version
-import importlib.metadata
 try:
     __version__ = importlib.metadata.version("jpeglib")
 except importlib.metadata.PackageNotFoundError:
     __version__ = None
 
 # set default version
+_default_jpeg_version = "8"
 try:
-    version.set('6b')
+    version.set(_default_jpeg_version)
 except IndexError:
     import logging
     logging.warning('found versions: ' + ' '.join(version.versions()))
-    raise RuntimeError('invalid installation, version 6b not found')
+    raise RuntimeError(f'invalid installation, version '
+                       f'{_default_jpeg_version} not found')
 
-__all__ = [
-    'read_dct', 'read_spatial', 'from_spatial', 'from_dct', 'to_jpegio',
-    'quantize', 'qf_to_qt',
-    'SpatialJPEG', 'DCTJPEG', 'DCTJPEGio', 'ProgressiveJPEG',
-    'Colorspace', 'DCTMethod', 'Dithermode', 'Marker', 'MarkerType', 'Huffman', 'Scan',
-    'version', 'Jab_to_factors',
-    '__version__',
-]
+__all__ = ['read_dct', 'read_spatial', 'from_spatial', 'from_dct',
+           'to_jpegio', 'quantize', 'qf_to_qt', 'SpatialJPEG', 'DCTJPEG',
+           'DCTJPEGio', 'ProgressiveJPEG', 'Colorspace', 'DCTMethod',
+           'Dithermode', 'Marker', 'MarkerType', 'Huffman', 'Scan',
+           'version', 'Jab_to_factors', '__version__', '_default_jpeg_version']
