@@ -23,7 +23,24 @@ int read_jpeg_info(
     int *mark_types,
     short *huffman_bits,
     short *huffman_values,
-	int *num_scans,
+    int *num_scans,
+    BITMASK *flags_set_value
+);
+
+LIBRARY_API
+int read_jpeg_info_from_memory(
+    unsigned char *src_buffer,
+    unsigned long src_buffer_size,
+    int *block_dims,
+    int *image_dims,
+    int *num_components,
+    int *samp_factor,
+    int *jpeg_color_space,
+    int *marker_lengths,
+    int *mark_types,
+    short *huffman_bits,
+    short *huffman_values,
+    int *num_scans,
     BITMASK *flags_set_value
 );
 
