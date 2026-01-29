@@ -206,6 +206,137 @@ int read_jpeg_info(
 
 }
 
+int read_jpeg_info_from_memory(
+  unsigned char *src_buffer,
+  unsigned long src_buffer_size,
+  int *block_dims,
+  int *image_dims,
+  int *num_components,
+  int *samp_factor,
+  int *jpeg_color_space,
+  int *marker_lengths,
+  int *marker_types,
+  short *huffman_bits,
+  short *huffman_values,
+  int *num_scans,
+  BITMASK *flags_set_value
+) {
+  // allocate
+  struct jpeg_decompress_struct cinfo;
+  struct jpeg_error_mgr jerr;
+
+  // sanitizing libjpeg errors
+  int status = 1;
+  try {
+    // Initialize decompression
+    cinfo.err = jpeg_std_error(&jerr);
+    jpeg_create_decompress(&cinfo);
+
+    // Use memory buffer instead of FILE*
+    jpeg_mem_src(&cinfo, src_buffer, src_buffer_size);
+
+    // markers
+    if((marker_lengths != NULL) || (marker_types != NULL)) {
+      // setup
+      set_marker_handlers(&cinfo);
+      // read markers
+      (void) jpeg_read_header(&cinfo, TRUE);
+      // collect marker data
+      for(int i = 0; i < gpos; i++) {
+        marker_lengths[i] = gmarker_lengths[i];
+        marker_types[i] = gmarker_types[i];
+      }
+      unset_marker_handlers(&cinfo);
+    } else {
+      (void) jpeg_read_header(&cinfo, TRUE);
+    }
+
+    jpeg_calc_output_dimensions(&cinfo);
+
+    cinfo.buffered_image = TRUE;
+    (void)jpeg_start_decompress(&cinfo);
+
+    // copy to caller
+    if (block_dims != NULL) {
+      for (int ch = 0; ch < cinfo.num_components; ch++) {
+        block_dims[2*ch] = cinfo.comp_info[ch].height_in_blocks;
+        block_dims[2*ch + 1] = cinfo.comp_info[ch].width_in_blocks;
+      }
+    }
+    if (image_dims != NULL) {
+      image_dims[0] = cinfo.output_height;
+      image_dims[1] = cinfo.output_width;
+    }
+    if (num_components != NULL) {
+      num_components[0] = cinfo.num_components;
+      num_components[1] = cinfo.out_color_components;
+      num_components[2] = cinfo.output_components;
+    }
+    if (jpeg_color_space != NULL) {
+      jpeg_color_space[0] = cinfo.out_color_space;
+      jpeg_color_space[1] = cinfo.jpeg_color_space;
+    }
+
+    if (samp_factor != NULL)
+      for (int ch = 0; ch < cinfo.num_components; ch++) {
+        samp_factor[ch*2 + 0] = cinfo.comp_info[ch].v_samp_factor;
+        samp_factor[ch*2 + 1] = cinfo.comp_info[ch].h_samp_factor;
+      }
+
+    if (flags_set_value != NULL) {
+      *flags_set_value = 0;
+      if(cinfo.progressive_mode)
+        *flags_set_value |= PROGRESSIVE_MODE;
+    }
+
+    if(huffman_bits != NULL) {
+      for(int ch = 0; ch < 4; ch++) {
+        if(cinfo.dc_huff_tbl_ptrs[ch] == NULL)
+          huffman_bits[(0*4 + ch) * 17] = -1;
+        if(cinfo.ac_huff_tbl_ptrs[ch] == NULL)
+          huffman_bits[(1*4 + ch) * 17] = -1;
+
+        // huffman tables - bits
+        int dc_max = 0, ac_max = 0;
+        for(int i = 0; i < 17; i++) {
+          if(cinfo.dc_huff_tbl_ptrs[ch] != NULL) {
+            huffman_bits[(0*4 + ch) * 17 + i] = cinfo.dc_huff_tbl_ptrs[ch]->bits[i];
+            dc_max += cinfo.dc_huff_tbl_ptrs[ch]->bits[i];
+          }
+          if(cinfo.ac_huff_tbl_ptrs[ch] != NULL) {
+            huffman_bits[(1*4 + ch) * 17 + i] = cinfo.ac_huff_tbl_ptrs[ch]->bits[i];
+            ac_max += cinfo.ac_huff_tbl_ptrs[ch]->bits[i];
+          }
+        }
+        // hufman tables - values
+        for(int v = 0; v < 256; v++) {
+          if(cinfo.dc_huff_tbl_ptrs[ch] != NULL && v < dc_max)
+            huffman_values[(0*4 + ch) * 256 + v] = cinfo.dc_huff_tbl_ptrs[ch]->huffval[v];
+          if(cinfo.ac_huff_tbl_ptrs[ch] != NULL && v < ac_max)
+            huffman_values[(1*4 + ch) * 256 + v] = cinfo.ac_huff_tbl_ptrs[ch]->huffval[v];
+        }
+      }
+    }
+
+    // load number of scans (reads image data)
+    *num_scans = 0;
+    do {
+      jpeg_start_output(&cinfo, cinfo.input_scan_number);
+      ++*num_scans;
+      jpeg_finish_output(&cinfo);
+    } while(!jpeg_input_complete(&cinfo));
+
+  // error handling
+  } catch(...) {
+    status = 0;
+  }
+
+  // cleanup and return
+  jpeg_destroy_decompress(&cinfo);
+  return status;
+}
+
+
 void _write_qt(
   struct jpeg_compress_struct * cinfo,
   unsigned short *qt,
