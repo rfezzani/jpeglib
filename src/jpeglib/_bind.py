@@ -21,7 +21,7 @@ class CJpegLib:
         return cls.get().jpeg_lib_version()
 
     @classmethod
-    def read_jpeg_info(
+    def _read_jpeg_info(
         cls,
         srcfile: str,
         block_dims,
@@ -38,6 +38,44 @@ class CJpegLib:
     ):
         status = cls.get().read_jpeg_info(
             cls.cstr(srcfile),
+            block_dims,
+            image_dims,
+            num_components,
+            samp_factor,
+            jpeg_color_space,
+            marker_lengths,
+            marker_types,
+            huffman_bits,
+            huffman_values,
+            num_scans,
+            flags
+        )
+        if status == 0:
+            raise IOError(f"reading info of {srcfile} failed")
+
+    @classmethod
+    def read_jpeg_info(
+        cls,
+        srcfile: str,
+        block_dims,
+        image_dims,
+        num_components,
+        samp_factor,
+        jpeg_color_space: int,
+        marker_lengths,
+        marker_types,
+        huffman_bits,
+        huffman_values,
+        num_scans,
+        flags: List[str],
+    ):
+        # Read file in Python
+        with open(srcfile, 'rb') as f:
+            src_buffer = f.read()
+
+        status = cls.get().read_jpeg_info_from_memory(
+            (ctypes.c_ubyte * len(src_buffer)).from_buffer_copy(src_buffer),
+            len(src_buffer),
             block_dims,
             image_dims,
             num_components,
