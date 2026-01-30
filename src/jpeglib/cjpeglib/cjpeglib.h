@@ -71,7 +71,7 @@ int write_jpeg_dct(
     short *K,
     int *image_dims,
     int *block_dims,
-	int *samp_factor,
+    int *samp_factor,
     int in_color_space,
     int in_components,
     unsigned short *qt,
@@ -81,8 +81,42 @@ int write_jpeg_dct(
     int *marker_types,
     int *marker_lengths,
     unsigned char *markers,
-	BITMASK flags_overwrite,
-	BITMASK flags_set_value
+    BITMASK flags_overwrite,
+    BITMASK flags_set_value
+);
+LIBRARY_API
+int write_jpeg_dct_to_memory(
+  unsigned char *dst_buffer,
+  unsigned long *dst_buffer_size,
+  short *Y,
+  short *Cb,
+  short *Cr,
+  short *K,
+  int *image_dims,
+  int *block_dims,
+  int *samp_factor,
+  int in_color_space,
+  int in_components,
+  unsigned short *qt,
+  short quality,
+  short *quant_tbl_no,
+  int num_markers,
+  int *marker_types,
+  int *marker_lengths,
+  unsigned char *markers,
+  BITMASK flags_overwrite,
+  BITMASK flags_set_value
+);
+LIBRARY_API
+int read_jpeg_dct_from_memory(
+  unsigned char *src_buffer,
+  unsigned long src_buffer_size,
+  short *Y,
+  short *Cb,
+  short *Cr,
+  short *K,
+  unsigned short *qt,
+  short *quant_tbl_no
 );
 
 // ----------- RGB -------------
@@ -95,8 +129,8 @@ int read_jpeg_spatial(
     int out_color_space,
     int dither_mode,
     int dct_method,
-	BITMASK flags_overwrite,
-	BITMASK flags_set_value
+    BITMASK flags_overwrite,
+    BITMASK flags_set_value
 );
 
 LIBRARY_API
@@ -118,30 +152,30 @@ int write_jpeg_spatial(
     int *marker_lengths,
     unsigned char *markers,
     int num_scans,
-	int *scan_script,
+    int *scan_script,
     short *huffman_bits,
     short *huffman_values,
     const char *dstfile_uq,
-	BITMASK flags_overwrite,
-	BITMASK flags_set_value
+    BITMASK flags_overwrite,
+    BITMASK flags_set_value
 );
 
 LIBRARY_API
 int read_jpeg_progressive(
     const char *srcfile,
-	unsigned char *rgb,
-	unsigned char *colormap, // colormap used
-	unsigned char *in_colormap, // colormap to use
-	int out_color_space,
-	int dither_mode,
-	int dct_method,
-	int *scan_script,
+    unsigned char *rgb,
+    unsigned char *colormap, // colormap used
+    unsigned char *in_colormap, // colormap to use
+    int out_color_space,
+    int dither_mode,
+    int dct_method,
+    int *scan_script,
     short *huffman_bits,
     short *huffman_values,
-	unsigned short *qt,
+    unsigned short *qt,
     short *quant_tbl_no,
-	BITMASK flags_overwrite,
-	BITMASK flags_set_value
+    BITMASK flags_overwrite,
+    BITMASK flags_set_value
 );
 
 // int jpeg_lib_version(void) { return JPEG_LIB_VERSION; }

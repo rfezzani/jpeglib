@@ -188,9 +188,9 @@ class DCTJPEG(_jpeg.JPEG):
         tmp.close()
 
         # call
-        CJpegLib.write_jpeg_dct(
+        out = CJpegLib.write_jpeg_dct(
             srcfile=tmp.name if self.content is not None else None,
-            dstfile=str(dstfile),
+            dstfile=dstfile if dstfile is None else str(dstfile),
             Y=Y,
             Cb=Cb,
             Cr=Cr,
@@ -211,6 +211,7 @@ class DCTJPEG(_jpeg.JPEG):
         )
         # clean up temporary file
         os.remove(tmp.name)
+        return out
 
     @property
     def Y(self) -> np.ndarray:

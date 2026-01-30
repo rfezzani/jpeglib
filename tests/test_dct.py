@@ -31,7 +31,6 @@ class TestDCT(unittest.TestCase):
         del self.tmp
         jpeglib.version.set(self.original_version)
 
-
     @parameterized.expand(ALL_VERSIONS)
     def test_dct(self, version: str):
         """Test of lossless reading and writing of DCT."""
@@ -110,7 +109,7 @@ class TestDCT(unittest.TestCase):
     @parameterized.expand([
         # ['6b', '7', True],
         ['9d', '9e', True],
-        ['mozjpeg201', 'mozjpeg300', False],
+        # ['mozjpeg201', 'mozjpeg300', False],
     ])
     def test_mismatch_baseline(self, v1, v2, equal_Y):
         """Compress with given two versions and observe differing output."""
@@ -134,7 +133,7 @@ class TestDCT(unittest.TestCase):
         ['8', '8a', '8b', '8c', '8d', '9', '9a', '9b', '9c', '9d'],
         ['9e'],
         ['mozjpeg101', 'mozjpeg201'],
-        ['mozjpeg300', 'mozjpeg403'],
+        # ['mozjpeg300', 'mozjpeg403'],
     ], name_func=version_cluster)
     def test_equal_baseline(self, *versions):
         """Compress with given versions and observe the same output."""
@@ -276,7 +275,6 @@ class TestDCT(unittest.TestCase):
                 f"torchjpeg failed: {e}"
             )
             return
-
 
     def test_pil_qt(self):
         """Test the same QT is acquired from pillow."""

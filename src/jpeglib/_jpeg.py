@@ -406,3 +406,109 @@ def load_jpeg_info(path: str) -> JPEG:
         huffmans=huffmans,
         progressive_mode="PROGRESSIVE_MODE" in flags
     )
+
+
+def load_jpeg_info_from_mem(buffer) -> JPEG:
+    """"""
+    # allocate
+    _block_dims = (ctypes.c_int*8)()
+    _samp_factor = (ctypes.c_int*8)()
+    _image_dims = (ctypes.c_int*2)()
+    _num_components = (ctypes.c_int*1)()
+    _jpeg_color_space = (ctypes.c_int*2)()
+    _marker_lengths = (ctypes.c_int*MAX_MARKER)()
+    _marker_types = (ctypes.c_uint32*MAX_MARKER)()
+    _num_scans = (ctypes.c_int*1)()
+    _huffman_bits = (((ctypes.c_int16*17)*4)*2)()
+    _huffman_values = (((ctypes.c_int16*256)*4)*2)()
+    _flags = (ctypes.c_uint64*1)()
+
+    # call
+    CJpegLib.read_jpeg_info_from_mem(
+        src_buffer=buffer,
+        block_dims=_block_dims,
+        image_dims=_image_dims,
+        num_components=_num_components,
+        samp_factor=_samp_factor,
+        jpeg_color_space=_jpeg_color_space,
+        marker_lengths=_marker_lengths,
+        marker_types=_marker_types,
+        huffman_bits=_huffman_bits,
+        huffman_values=_huffman_values,
+        num_scans=_num_scans,
+        flags=_flags
+    )
+    # process
+    num_components = _num_components[0]  # number of components in JPEG
+    num_scans = _num_scans[0]  # number of scans in JPEG
+    block_dims = (
+        np.array([_block_dims[i] for i in range(2*num_components)], 'int32')
+        .reshape(num_components, 2)
+    )
+    samp_factor = (
+        np.array([_samp_factor[i] for i in range(2*num_components)], 'int32')
+        .reshape(num_components, 2)
+    )
+    # process
+    huffman_bits = np.ctypeslib.as_array(_huffman_bits)
+    huffman_values = np.ctypeslib.as_array(_huffman_values)
+    huffmans = []
+    for i in range(4):
+        huffman = {
+            k: Huffman(
+                bits=huffman_bits[j, i],
+                values=huffman_values[j, i]
+            )
+            for k, j in zip(['AC', 'DC'], [1, 0])
+            if huffman_bits[j, i, 0] != -1
+        }
+        huffmans.append(huffman)
+
+    markers = []
+    for i in range(MAX_MARKER):
+        # marker length
+        marker_length = _marker_lengths[i]
+        if marker_length == 0:
+            break
+        # marker type
+        marker_type = _marker_types[i]
+        # create marker
+        marker = Marker(
+            type=MarkerType(marker_type),
+            length=marker_length,
+            content=None,
+        )
+        markers.append(marker)
+    marker_lengths = np.array(
+        [marker.length for marker in markers], dtype=np.int32)
+    num_markers = marker_lengths.shape[0]
+    huffman_bits = _huffman_bits
+    flags = CJpegLib.mask_to_flags(_flags)
+
+    # allocate
+    _markers = (ctypes.c_ubyte * np.sum(marker_lengths))()
+    # call
+    CJpegLib.read_jpeg_markers(
+        srcfile=str(path),
+        markers=_markers,
+    )
+    # process
+    cumlens = np.cumsum([0] + marker_lengths.tolist())
+    for i in range(num_markers):
+        markers[i].content = bytes(_markers[cumlens[i]:cumlens[i+1]])
+    # create jpeg
+    return JPEG(
+        path=str(path),
+        height=_image_dims[0],
+        width=_image_dims[1],
+        block_dims=block_dims,
+        samp_factor=samp_factor,
+        num_scans=num_scans,
+        # num_components=num_components,
+        # out_color_space=Colorspace.from_index(_jpeg_color_space[0]),
+        jpeg_color_space=Colorspace(_jpeg_color_space[1]),
+        content=None,
+        markers=markers,
+        huffmans=huffmans,
+        progressive_mode="PROGRESSIVE_MODE" in flags
+    )

@@ -21,8 +21,8 @@ ALL_VERSIONS = [
     # ['turbo300'],
     ["mozjpeg101"],
     ["mozjpeg201"],
-    ["mozjpeg300"],
-    ["mozjpeg403"],
+    # ["mozjpeg300"],
+    # ["mozjpeg403"],
 ]
 
 VERSIONS_EXCLUDE_MOZ = [

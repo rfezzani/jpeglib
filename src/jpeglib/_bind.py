@@ -67,78 +67,39 @@ class CJpegLib:
             raise IOError(f"reading markers of {srcfile} failed")
 
     @classmethod
-    def _read_jpeg_dct(
+    def read_jpeg_info_from_mem(
         cls,
-        srcfile: str,
-        Y,
-        Cb,
-        Cr,
-        K,
-        qt,
-        quant_tbl_no,
-        path=None,
-    ):
-        if path is None:
-            path = srcfile
-        status = cls.get().read_jpeg_dct(
-            cls.cstr(srcfile),
-            Y,
-            Cb,
-            Cr,
-            K,
-            qt,
-            quant_tbl_no
-        )
-        if status == 0:
-            print(f"{path} {srcfile}")
-            raise IOError(f"reading of {path} DCT failed")
-
-    @classmethod
-    def _write_jpeg_dct(
-        cls,
-        srcfile: str,
-        dstfile: str,
-        Y,
-        Cb,
-        Cr,
-        K,
-        image_dims,
+        src_buffer,
         block_dims,
-        in_color_space,
-        in_components,
+        image_dims,
+        num_components,
         samp_factor,
-        qt,
-        quality,
-        quant_tbl_no,
-        num_markers,
-        marker_types,
+        jpeg_color_space: int,
         marker_lengths,
-        markers,
+        marker_types,
+        huffman_bits,
+        huffman_values,
+        num_scans,
         flags: List[str],
     ):
-        status = cls.get().write_jpeg_dct(
-            cls.cstr(srcfile),
-            cls.cstr(dstfile),
-            Y,
-            Cb,
-            Cr,
-            K,
-            image_dims,
+
+        status = cls.get().read_jpeg_info_from_memory(
+            (ctypes.c_ubyte * len(src_buffer)).from_buffer_copy(src_buffer),
+            len(src_buffer),
             block_dims,
+            image_dims,
+            num_components,
             samp_factor,
-            in_color_space,
-            in_components,
-            qt,
-            quality,
-            quant_tbl_no,
-            num_markers,
-            marker_types,
+            jpeg_color_space,
             marker_lengths,
-            markers,
-            *cls.flags_to_mask(flags),
+            marker_types,
+            huffman_bits,
+            huffman_values,
+            num_scans,
+            flags
         )
         if status == 0:
-            raise IOError(f"writing DCT to {dstfile} failed")
+            raise IOError(f"reading info of {srcfile} failed")
 
     @classmethod
     def read_jpeg_dct(
@@ -174,6 +135,32 @@ class CJpegLib:
             raise IOError(f"reading of {path} DCT failed")
 
     @classmethod
+    def read_jpeg_dct_from_mem(
+        cls,
+        src_buffer,
+        Y,
+        Cb,
+        Cr,
+        K,
+        qt,
+        quant_tbl_no,
+        path=None,
+    ):
+
+        status = cls.get().read_jpeg_dct_from_memory(
+            (ctypes.c_ubyte * len(src_buffer)).from_buffer_copy(src_buffer),
+            len(src_buffer),
+            Y,
+            Cb,
+            Cr,
+            K,
+            qt,
+            quant_tbl_no
+        )
+        if status == 0:
+            raise IOError(f"reading of buffer DCT failed")
+
+    @classmethod
     def write_jpeg_dct(
         cls,
         srcfile: str,
@@ -196,9 +183,29 @@ class CJpegLib:
         markers,
         flags: List[str],
     ):
+        if dstfile is None:
+            return cls.write_jpeg_dct_to_mem(
+                Y,
+                Cb,
+                Cr,
+                K,
+                image_dims,
+                block_dims,
+                in_color_space,
+                in_components,
+                samp_factor,
+                qt,
+                quality,
+                quant_tbl_no,
+                num_markers,
+                marker_types,
+                marker_lengths,
+                markers,
+                flags
+        )
         # Allocate buffer for JPEG data
         # Estimate buffer size (this is a rough estimate, may need adjustment)
-        buffer_size = image_dims[0] * image_dims[1] * 3  # Width * Height * 3 channels
+        buffer_size = image_dims[0] * image_dims[1] * 3  # W * H * C
         dst_buffer = (ctypes.c_ubyte * buffer_size)()
         dst_buffer_size = ctypes.c_ulong(buffer_size)
 
@@ -230,6 +237,60 @@ class CJpegLib:
         # Write buffer to file
         with open(dstfile, 'wb') as f:
             f.write(bytes(dst_buffer[:dst_buffer_size.value]))
+
+    @classmethod
+    def write_jpeg_dct_to_mem(
+        cls,
+        Y,
+        Cb,
+        Cr,
+        K,
+        image_dims,
+        block_dims,
+        in_color_space,
+        in_components,
+        samp_factor,
+        qt,
+        quality,
+        quant_tbl_no,
+        num_markers,
+        marker_types,
+        marker_lengths,
+        markers,
+        flags: List[str],
+    ):
+        # Allocate buffer for JPEG data
+        # Estimate buffer size (this is a rough estimate, may need adjustment)
+        buffer_size = image_dims[0] * image_dims[1] * 3  # W * H * C
+        dst_buffer = (ctypes.c_ubyte * buffer_size)()
+        dst_buffer_size = ctypes.c_ulong(buffer_size)
+
+        status = cls.get().write_jpeg_dct_to_memory(
+            dst_buffer,
+            ctypes.byref(dst_buffer_size),
+            Y,
+            Cb,
+            Cr,
+            K,
+            image_dims,
+            block_dims,
+            samp_factor,
+            in_color_space,
+            in_components,
+            qt,
+            quality,
+            quant_tbl_no,
+            num_markers,
+            marker_types,
+            marker_lengths,
+            markers,
+            *cls.flags_to_mask(flags),
+        )
+
+        if status == 0:
+            raise IOError(f"writing DCT to buffer failed")
+
+        return bytes(dst_buffer[:dst_buffer_size.value])
 
     @classmethod
     def print_jpeg_params(cls, srcfile: str):

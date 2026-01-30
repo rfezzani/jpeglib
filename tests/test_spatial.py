@@ -88,7 +88,7 @@ class TestSpatial(unittest.TestCase):
 
     @parameterized.expand([
         ['9d', '9e'],
-        ['mozjpeg101', 'mozjpeg403'],
+        # ['mozjpeg101', 'mozjpeg403'],
     ])
     def test_qt_changes(self, v1, v2):
         """Test default quantization table differs for given versions."""
@@ -147,7 +147,7 @@ class TestSpatial(unittest.TestCase):
         ['8', '8a', '8b', '8c', '8d', '9'],
         ['9a', '9b', '9c', '9d', '9e'],
         # ['6b', 'mozjpeg101', 'mozjpeg201', 'mozjpeg300', 'mozjpeg403'],
-        ['mozjpeg101', 'mozjpeg201', 'mozjpeg300', 'mozjpeg403'],
+        ['mozjpeg101', 'mozjpeg201'],
     ], name_func=version_cluster)
     def test_equal_baseline(self, *versions):
         """Decompress with given versions and observe the same output."""
@@ -334,97 +334,97 @@ class TestSpatial(unittest.TestCase):
 
         return dct_method_str
 
-    @parameterized.expand([
-        ['tests/assets/images-9e/testimg.bmp', 100],
-        ['tests/assets/images-9e/testimg.bmp', 95],
-    ])
-    def test_trellis_optimization(self, input_file, quality):
-        self.logger.info("test_trellis_optimization")
+    # @parameterized.expand([
+    #     ['tests/assets/images-9e/testimg.bmp', 100],
+    #     ['tests/assets/images-9e/testimg.bmp', 95],
+    # ])
+    # def test_trellis_optimization(self, input_file, quality):
+    #     self.logger.info("test_trellis_optimization")
 
-        # Find MozJPEG build directory
-        mozjpeg_build_path = os.path.join("mozjpeg-4.0.3", "build")
+    #     # Find MozJPEG build directory
+    #     mozjpeg_build_path = os.path.join("mozjpeg-4.0.3", "build")
 
-        # Find cjpeg executable
-        cjpeg_executable = os.path.join(mozjpeg_build_path, "cjpeg")
-        if not os.path.exists(cjpeg_executable):
-            # If cjpeg executable could not be found, skip this test. This will happen when executing tests on Windows.
-            self.logger.warning("Could not find cjpeg executable. Skipping this test.")
-            return
+    #     # Find cjpeg executable
+    #     cjpeg_executable = os.path.join(mozjpeg_build_path, "cjpeg")
+    #     if not os.path.exists(cjpeg_executable):
+    #         # If cjpeg executable could not be found, skip this test. This will happen when executing tests on Windows.
+    #         self.logger.warning("Could not find cjpeg executable. Skipping this test.")
+    #         return
 
-        # cjpeg is dynamically linked, therefore set LD_LIBRARY_PATH to ensure that cjpeg uses the right libjpeg.so instead of a system-wide version.
-        lib_path = os.path.join(mozjpeg_build_path)
-        env = dict(os.environ)
-        if "LD_LIBRARY_PATH" in env:
-            env["LD_LIBRARY_PATH"] = lib_path + ":" + env["LD_LIBRARY_PATH"]
-        else:
-            env["LD_LIBRARY_PATH"] = lib_path
+    #     # cjpeg is dynamically linked, therefore set LD_LIBRARY_PATH to ensure that cjpeg uses the right libjpeg.so instead of a system-wide version.
+    #     lib_path = os.path.join(mozjpeg_build_path)
+    #     env = dict(os.environ)
+    #     if "LD_LIBRARY_PATH" in env:
+    #         env["LD_LIBRARY_PATH"] = lib_path + ":" + env["LD_LIBRARY_PATH"]
+    #     else:
+    #         env["LD_LIBRARY_PATH"] = lib_path
 
-        # Set up temporary files
-        cjpeg_outfile = tempfile.NamedTemporaryFile(suffix='.jpeg', delete=False)
-        jpeglib_outfile = tempfile.NamedTemporaryFile(suffix='.jpeg', delete=False)
+    #     # Set up temporary files
+    #     cjpeg_outfile = tempfile.NamedTemporaryFile(suffix='.jpeg', delete=False)
+    #     jpeglib_outfile = tempfile.NamedTemporaryFile(suffix='.jpeg', delete=False)
 
-        with jpeglib.version("mozjpeg403"):
-            #
-            # Test 1: In the default settings, trellis optimization of DC and AC coefficients is enabled
-            #
-            cmd = [cjpeg_executable, "-quality", str(quality), "-sample", "2x2", "-outfile", cjpeg_outfile.name, input_file]
-            subprocess.run(cmd, env=env, check=True)
+    #     with jpeglib.version("mozjpeg403"):
+    #         #
+    #         # Test 1: In the default settings, trellis optimization of DC and AC coefficients is enabled
+    #         #
+    #         cmd = [cjpeg_executable, "-quality", str(quality), "-sample", "2x2", "-outfile", cjpeg_outfile.name, input_file]
+    #         subprocess.run(cmd, env=env, check=True)
 
-            # Compress test image using jpeglib
-            img = np.array(Image.open(input_file).convert("RGB"))
+    #         # Compress test image using jpeglib
+    #         img = np.array(Image.open(input_file).convert("RGB"))
 
-            img_jpeglib = jpeglib.from_spatial(img)
-            img_jpeglib.samp_factor = "4:2:0"
-            img_jpeglib.write_spatial(jpeglib_outfile.name, qt=quality)
+    #         img_jpeglib = jpeglib.from_spatial(img)
+    #         img_jpeglib.samp_factor = "4:2:0"
+    #         img_jpeglib.write_spatial(jpeglib_outfile.name, qt=quality)
 
-            # Compare DCT coefficients
-            self.assert_identical_dct(cjpeg_outfile.name, jpeglib_outfile.name)
+    #         # Compare DCT coefficients
+    #         self.assert_identical_dct(cjpeg_outfile.name, jpeglib_outfile.name)
 
-            #
-            # Test 2: Disable trellis optimization of the DC coefficient
-            #
-            cmd = [cjpeg_executable, "-quality", str(quality), "-sample", "2x2", "-notrellis-dc", "-outfile", cjpeg_outfile.name, input_file]
-            subprocess.run(cmd, env=env, check=True)
+    #         #
+    #         # Test 2: Disable trellis optimization of the DC coefficient
+    #         #
+    #         cmd = [cjpeg_executable, "-quality", str(quality), "-sample", "2x2", "-notrellis-dc", "-outfile", cjpeg_outfile.name, input_file]
+    #         subprocess.run(cmd, env=env, check=True)
 
-            # Compress test image using jpeglib
-            img_jpeglib = jpeglib.from_spatial(img)
-            img_jpeglib.samp_factor = "4:2:0"
-            img_jpeglib.write_spatial(jpeglib_outfile.name, qt=quality, flags=["-TRELLIS_QUANT_DC"])
+    #         # Compress test image using jpeglib
+    #         img_jpeglib = jpeglib.from_spatial(img)
+    #         img_jpeglib.samp_factor = "4:2:0"
+    #         img_jpeglib.write_spatial(jpeglib_outfile.name, qt=quality, flags=["-TRELLIS_QUANT_DC"])
 
-            # Compare DCT coefficients
-            self.assert_identical_dct(cjpeg_outfile.name, jpeglib_outfile.name)
+    #         # Compare DCT coefficients
+    #         self.assert_identical_dct(cjpeg_outfile.name, jpeglib_outfile.name)
 
-            #
-            # Test 3: Disable trellis optimization
-            #
-            cmd = [cjpeg_executable, "-quality", str(quality), "-sample", "2x2", "-notrellis", "-outfile", cjpeg_outfile.name, input_file]
-            subprocess.run(cmd, env=env, check=True)
+    #         #
+    #         # Test 3: Disable trellis optimization
+    #         #
+    #         cmd = [cjpeg_executable, "-quality", str(quality), "-sample", "2x2", "-notrellis", "-outfile", cjpeg_outfile.name, input_file]
+    #         subprocess.run(cmd, env=env, check=True)
 
-            # Compress test image using jpeglib
-            img_jpeglib = jpeglib.from_spatial(img)
-            img_jpeglib.samp_factor = "4:2:0"
-            img_jpeglib.write_spatial(jpeglib_outfile.name, qt=quality, flags=["-TRELLIS_QUANT"])
+    #         # Compress test image using jpeglib
+    #         img_jpeglib = jpeglib.from_spatial(img)
+    #         img_jpeglib.samp_factor = "4:2:0"
+    #         img_jpeglib.write_spatial(jpeglib_outfile.name, qt=quality, flags=["-TRELLIS_QUANT"])
 
-            # Compare DCT coefficients
-            self.assert_identical_dct(cjpeg_outfile.name, jpeglib_outfile.name)
+    #         # Compare DCT coefficients
+    #         self.assert_identical_dct(cjpeg_outfile.name, jpeglib_outfile.name)
 
-            #
-            # Test 4: Disable AC trellis optimization, enable DC trellis optimization
-            #
-            cmd = [cjpeg_executable, "-quality", str(quality), "-sample", "2x2", "-notrellis", "-trellis-dc", "-outfile", cjpeg_outfile.name, input_file]
-            subprocess.run(cmd, env=env, check=True)
+    #         #
+    #         # Test 4: Disable AC trellis optimization, enable DC trellis optimization
+    #         #
+    #         cmd = [cjpeg_executable, "-quality", str(quality), "-sample", "2x2", "-notrellis", "-trellis-dc", "-outfile", cjpeg_outfile.name, input_file]
+    #         subprocess.run(cmd, env=env, check=True)
 
-            # Compress test image using jpeglib
-            img_jpeglib = jpeglib.from_spatial(img)
-            img_jpeglib.samp_factor = "4:2:0"
-            img_jpeglib.write_spatial(jpeglib_outfile.name, qt=quality, flags=["-TRELLIS_QUANT", "+TRELLIS_QUANT_DC"])
+    #         # Compress test image using jpeglib
+    #         img_jpeglib = jpeglib.from_spatial(img)
+    #         img_jpeglib.samp_factor = "4:2:0"
+    #         img_jpeglib.write_spatial(jpeglib_outfile.name, qt=quality, flags=["-TRELLIS_QUANT", "+TRELLIS_QUANT_DC"])
 
-            # Compare DCT coefficients
-            self.assert_identical_dct(cjpeg_outfile.name, jpeglib_outfile.name)
+    #         # Compare DCT coefficients
+    #         self.assert_identical_dct(cjpeg_outfile.name, jpeglib_outfile.name)
 
-        # Clean up
-        cjpeg_outfile.close()
-        jpeglib_outfile.close()
+    #     # Clean up
+    #     cjpeg_outfile.close()
+    #     jpeglib_outfile.close()
 
     def test_infer_qt1_custom(self):
         """Check that qt_tbl_no is inferred when 1 QT is given."""

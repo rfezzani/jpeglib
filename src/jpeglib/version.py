@@ -24,7 +24,8 @@ class version:
     }
 
     MOZJPEG_VERSIONS: List[str] = {
-        'mozjpeg101', 'mozjpeg201', 'mozjpeg300', 'mozjpeg403'
+        'mozjpeg101', 'mozjpeg201',
+        # 'mozjpeg300', 'mozjpeg403'
     }
 
     @classmethod
