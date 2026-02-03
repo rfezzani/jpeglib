@@ -138,6 +138,52 @@ boolean jpeg_handle_marker(
   return TRUE;
 }
 
+int read_jpeg_markers_from_memory(
+  unsigned char *src_buffer,
+  unsigned long src_buffer_size,
+  unsigned char *markers
+) {
+  // allocate
+  struct jpeg_decompress_struct cinfo;
+  struct jpeg_error_mgr jerr;
+
+  // sanitizing libjpeg errors
+  int status = 1;
+  try {
+    // Initialize decompression
+    cinfo.err = jpeg_std_error(&jerr);
+    jpeg_create_decompress(&cinfo);
+
+    // Use memory buffer instead of FILE*
+    jpeg_mem_src(&cinfo, src_buffer, src_buffer_size);
+
+    // markers
+    if (markers != NULL) {
+      // set marker handlers
+      set_marker_handlers(&cinfo);
+      // read markers
+      (void)jpeg_read_header(&cinfo, TRUE);
+      // collect marker data
+      int offset = 0;
+      for (int i = 0; i < gpos; i++) {
+        for (int j = 0; j < gmarker_lengths[i]; j++) {
+          markers[offset + j] = gmarker_data[i][j];
+        }
+        offset += gmarker_lengths[i];
+      }
+      unset_marker_handlers(&cinfo);
+    }
+
+  // error handling
+  } catch(...) {
+    status = 0;
+  }
+
+  // cleanup
+  jpeg_destroy_decompress(&cinfo);
+  return status;
+}
+
 int set_marker_handlers(
   struct jpeg_decompress_struct *cinfo
 ) {

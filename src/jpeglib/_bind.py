@@ -67,6 +67,15 @@ class CJpegLib:
             raise IOError(f"reading markers of {srcfile} failed")
 
     @classmethod
+    def read_jpeg_markers_from_mem(cls, src_buffer, markers):
+        status = cls.get().read_jpeg_markers_from_memory(
+            (ctypes.c_ubyte * len(src_buffer)).from_buffer_copy(src_buffer),
+            len(src_buffer),
+            markers)
+        if status == 0:
+            raise IOError(f"reading markers of from buffer failed")
+
+    @classmethod
     def read_jpeg_info_from_mem(
         cls,
         src_buffer,
@@ -289,6 +298,8 @@ class CJpegLib:
 
         if status == 0:
             raise IOError(f"writing DCT to buffer failed")
+
+        print(dst_buffer)
 
         return bytes(dst_buffer[:dst_buffer_size.value])
 

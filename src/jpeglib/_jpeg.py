@@ -408,7 +408,7 @@ def load_jpeg_info(path: str) -> JPEG:
     )
 
 
-def load_jpeg_info_from_mem(buffer) -> JPEG:
+def load_jpeg_info_from_mem(src_buffer) -> JPEG:
     """"""
     # allocate
     _block_dims = (ctypes.c_int*8)()
@@ -425,7 +425,7 @@ def load_jpeg_info_from_mem(buffer) -> JPEG:
 
     # call
     CJpegLib.read_jpeg_info_from_mem(
-        src_buffer=buffer,
+        src_buffer=src_buffer,
         block_dims=_block_dims,
         image_dims=_image_dims,
         num_components=_num_components,
@@ -488,8 +488,8 @@ def load_jpeg_info_from_mem(buffer) -> JPEG:
     # allocate
     _markers = (ctypes.c_ubyte * np.sum(marker_lengths))()
     # call
-    CJpegLib.read_jpeg_markers(
-        srcfile=str(path),
+    CJpegLib.read_jpeg_markers_from_mem(
+        src_buffer=src_buffer,
         markers=_markers,
     )
     # process
@@ -498,7 +498,7 @@ def load_jpeg_info_from_mem(buffer) -> JPEG:
         markers[i].content = bytes(_markers[cumlens[i]:cumlens[i+1]])
     # create jpeg
     return JPEG(
-        path=str(path),
+        path=None,
         height=_image_dims[0],
         width=_image_dims[1],
         block_dims=block_dims,
@@ -507,7 +507,7 @@ def load_jpeg_info_from_mem(buffer) -> JPEG:
         # num_components=num_components,
         # out_color_space=Colorspace.from_index(_jpeg_color_space[0]),
         jpeg_color_space=Colorspace(_jpeg_color_space[1]),
-        content=None,
+        content=src_buffer,
         markers=markers,
         huffmans=huffmans,
         progressive_mode="PROGRESSIVE_MODE" in flags

@@ -149,8 +149,8 @@ class DCTJPEG(_jpeg.JPEG):
         """  # noqa: E501
         # path
         dstfile = path if path is not None else self.path
-        if dstfile is None:
-            raise IOError('no destination file specified')
+        # if dstfile is None:
+        #     raise IOError('no destination file specified')
 
         # convert dct
         def process_component(comp):

@@ -17,8 +17,13 @@ extern "C" {
  * @param cinfo
  * @return int
  */
+ int read_jpeg_markers_from_memory(
+  unsigned char *src_buffer,
+  unsigned long src_buffer_size,
+  unsigned char *markers
+);
 int set_marker_handlers(
-	struct jpeg_decompress_struct * cinfo
+  struct jpeg_decompress_struct * cinfo
 );
 /**
  * @brief Deallocated the marker handlers.
@@ -27,7 +32,7 @@ int set_marker_handlers(
  * @return int
  */
 int unset_marker_handlers(
-	struct jpeg_decompress_struct * cinfo
+  struct jpeg_decompress_struct * cinfo
 );
 /**
  * @brief Reads the next byte of marker.
@@ -36,7 +41,7 @@ int unset_marker_handlers(
  * @return int
  */
 int jpeg_getc (
-	j_decompress_ptr cinfo
+  j_decompress_ptr cinfo
 );
 
 
